@@ -9,6 +9,11 @@ def m6_remap(self, **words):
     current_pocket = self.current_pocket
     selected_pocket = self.selected_pocket
 
+    # don't perform toolchange if selected tool same as current tool
+    if selected_tool == current_tool:
+        yield INTERP_OK
+        return
+
     self.execute("G49")
     try:
         self.selected_pocket =  int(selected_pocket)
