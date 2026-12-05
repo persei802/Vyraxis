@@ -5278,7 +5278,7 @@ TO FILE</string>
                        <number>2</number>
                       </property>
                       <property name="text">
-                       <string>07:48:16 AM</string>
+                       <string>03:28:08 PM</string>
                       </property>
                       <property name="alignment">
                        <set>Qt::AlignCenter</set>
@@ -14016,7 +14016,7 @@ SPEED</string>
                     </size>
                    </property>
                    <property name="checkable">
-                    <bool>true</bool>
+                    <bool>false</bool>
                    </property>
                    <property name="autoRepeat">
                     <bool>false</bool>
@@ -14031,7 +14031,7 @@ SPEED</string>
                     <string>spindle_rev</string>
                    </property>
                    <property name="indicator_option" stdset="0">
-                    <bool>false</bool>
+                    <bool>true</bool>
                    </property>
                    <property name="indicator_HAL_pin_option" stdset="0">
                     <bool>false</bool>
@@ -14105,10 +14105,10 @@ SPEED</string>
                     </size>
                    </property>
                    <property name="checkable">
-                    <bool>true</bool>
+                    <bool>false</bool>
                    </property>
                    <property name="checked">
-                    <bool>true</bool>
+                    <bool>false</bool>
                    </property>
                    <property name="autoExclusive">
                     <bool>true</bool>
@@ -14120,13 +14120,13 @@ SPEED</string>
                     <string>spindle_stop</string>
                    </property>
                    <property name="indicator_option" stdset="0">
-                    <bool>false</bool>
+                    <bool>true</bool>
                    </property>
                    <property name="indicator_HAL_pin_option" stdset="0">
                     <bool>false</bool>
                    </property>
                    <property name="indicator_status_option" stdset="0">
-                    <bool>false</bool>
+                    <bool>true</bool>
                    </property>
                    <property name="on_color" stdset="0">
                     <color>
@@ -14193,7 +14193,7 @@ SPEED</string>
                     </size>
                    </property>
                    <property name="checkable">
-                    <bool>true</bool>
+                    <bool>false</bool>
                    </property>
                    <property name="autoRepeat">
                     <bool>false</bool>
@@ -14208,7 +14208,7 @@ SPEED</string>
                     <string>spindle_fwd</string>
                    </property>
                    <property name="indicator_option" stdset="0">
-                    <bool>false</bool>
+                    <bool>true</bool>
                    </property>
                    <property name="indicator_HAL_pin_option" stdset="0">
                     <bool>false</bool>
@@ -14698,11 +14698,11 @@ SPEED</string>
   <slot>chk_enable_spindle_changed()</slot>
  </slots>
  <buttongroups>
-  <buttongroup name="page_buttonGroup"/>
   <buttongroup name="preset_buttonGroup">
    <property name="exclusive">
     <bool>false</bool>
    </property>
   </buttongroup>
+  <buttongroup name="page_buttonGroup"/>
  </buttongroups>
 </ui>
