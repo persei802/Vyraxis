@@ -179,7 +179,7 @@ class BasicProbe(QWidget, _HalWidgetBase):
         self.ridge_valley_buttonGroup.buttonClicked.connect(self.start_probe)
         self.cal_buttonGroup.buttonClicked.connect(self.start_probe)
         self.clear_buttonGroup.buttonClicked.connect(self.clear_results_clicked)
-        self.btn_probe_help.pressed.connect(lambda: self.parent.show_probe_help(self.helpfile))
+        self.btn_probe_help.pressed.connect(lambda: self.parent.setup_utils.show_help(self.helpfile))
         self.btn_measure_tool.pressed.connect(self.measure_tool)
         self.stackedWidget_probe_buttons.setCurrentIndex(0)
         if self.debug_mode == 10:
