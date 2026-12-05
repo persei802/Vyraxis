@@ -1,4 +1,4 @@
-# Copyright (c) 2020 Jim Sloot (persei802@gmail.com)
+# Copyright (c) 2026 Jim Sloot (persei802@gmail.com)
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -45,7 +45,7 @@ QHAL = Qhal()
 HELP = os.path.join(PATH.CONFIGPATH, "help_files")
 IMAGES = os.path.join(PATH.HANDLERDIR, 'images')
 STYLES = os.path.join(PATH.HANDLERDIR, 'style_rc')
-VERSION = '1.0.0'
+VERSION = '1.0.1'
 
 # constants for main pages
 TAB_MAIN = 0
@@ -236,15 +236,15 @@ class HandlerClass:
         self.unit_label_list = ["zoffset_units", "retract_units", "zsafe_units", "touch_units", "max_probe_units",
                                 "start_height_units", "sensor_units", "gauge_units", "rotary_units", "mpg_units"]
 
-        self.lineedit_list = ["work_height", "touch_height", "sensor_height", "laser_x", "laser_y", "camera_x", "camera_y",
-                              "search_vel", "probe_vel", "retract", "max_probe", "start_height", "eoffset", "sensor_x", "sensor_y",
-                              "zsafe", "probe_x", "probe_y", "rotary_height", "gauge_height", "spindle_raise"]
-
         self.axis_a_list = ["dro_axis_a", "lbl_max_angular", "lbl_max_angular_vel", "angular_increment",
                             "action_zero_a", "btn_rewind_a", "action_home_a", "widget_angular_jog", "axis_a_height"]
 
         self.remap_parms = ['work_height', 'sensor_height', 'sensor_x', 'sensor_y',
                             'search_vel', 'probe_vel', 'max_probe', 'retract', 'zsafe']
+
+        self.lineedit_list = self.remap_parms + \
+                             ['touch_height', 'laser_x', 'laser_y', 'camera_x', 'camera_y', 'start_height',
+                              'eoffset', 'probe_x', 'probe_y', 'rotary_height', 'gauge_height', 'spindle_raise']
 
         self.gcode_titles = ["GCODE", "MDI INPUT"]
 
@@ -323,14 +323,14 @@ class HandlerClass:
         self.highlighter = Highlighter(self.w.machine_log.logText)
         # connect all signals to corresponding slots
         connect = Connections(self)
-        self.w.tooloffsetview.tablemodel.layoutChanged.connect(self.get_checked_tools)
+        self.w.tooloffsetview.tablemodel.layoutChanged.connect(self.w.tooloffsetview.get_checked_list)
         self.w.tooloffsetview.tablemodel.dataChanged.connect(lambda new, old, roles: self.tool_data_changed(new, old, roles))
         self.w.statusbar.messageChanged.connect(self.statusbar_changed)
         self.w.stacked_gcode.currentChanged.connect(self.gcode_widget_changed)
         self.w.lineEdit_tool_in_spindle.returnPressed.connect(self.tool_edit_finished)
         for item in self.remap_parms:
             widget = self.w[f'lineEdit_{item}']
-            widget.returnPressed.connect(lambda i=item: self.input_changed(i))
+            widget.returnPressed.connect(lambda i=item: self.m6_parms_changed(i))
 
     #############################
     # SPECIAL FUNCTIONS SECTION #
@@ -790,7 +790,7 @@ class HandlerClass:
         if unhome_code and name == 'MESSAGE' and rtn is True:
             ACTION.SET_MACHINE_UNHOMED(-1)
             self.add_status("All axes unhomed")
-        if reload_code and name == 'MESSAGE':
+        elif reload_code and name == 'MESSAGE':
             fname = self.w.cmb_program_history.currentText()
             if rtn is True:
                 ACTION.OPEN_PROGRAM(fname)
@@ -820,14 +820,14 @@ class HandlerClass:
                 obj.setText(str(int(rtn)))
             else:
                 obj.setText(f'{rtn:{self.tmpl}}')
+            line = obj.objectName().replace('lineEdit_', '')
+            if line in self.remap_parms:
+                self.m6_parms_changed(line)
         elif handler_code and name == self.kbd_code:
             obj.setStyleSheet(self.default_line_style)
             if rtn is None: return
             LOG.debug(f'message return: {message}')
             obj.setText(rtn)
-            name = obj.objectName().replace('lineEdit_', '')
-            if name in self.remap_parms:
-                self.input_changed(name)
         elif handler_code and name == self.tool_code:
             if rtn is None: return
             self.w.lineEdit_tool_in_spindle.setText(str(rtn))
@@ -1590,7 +1590,7 @@ class HandlerClass:
         self.get_next_available()
 
     def btn_delete_tool_pressed(self):
-        tools = self.get_checked_tools()
+        tools = self.w.tooloffsetview.get_checked_list()
         if not tools:
             self.add_status("No tool selected to delete", WARNING)
             return
@@ -1607,7 +1607,7 @@ class HandlerClass:
 
     def btn_load_tool_pressed(self):
         if self.w.tabWidget_tools.currentIndex() == 0:
-            tool = self.get_checked_tools()
+            tool = self.w.tooloffsetview.get_checked_list()
             if len(tool) > 1:
                 self.add_status("Select only 1 tool to load", ERROR)
             elif tool:
@@ -1701,7 +1701,7 @@ class HandlerClass:
         s = f'#<_auto_touchoff> = {v}'
         ACTION.CALL_MDI(s)
 
-    def input_changed(self, val):
+    def m6_parms_changed(self, val):
         if val == 'sensor_height':
             sh = self.w.lineEdit_sensor_height.text()
             self.probe.set_ts_height(sh)
@@ -1717,9 +1717,6 @@ class HandlerClass:
     #####################
     def show_about(self):
         fname = os.path.join(HELP, 'about.html')
-        self.setup_utils.show_help(fname)
-
-    def show_probe_help(self, fname):
         self.setup_utils.show_help(fname)
 
     def tool_data_changed(self, new, old, roles):
@@ -1761,8 +1758,6 @@ class HandlerClass:
                 self.add_status(f'Deleted tool {old_tno[0]} from database')
             else:
                 self.add_status(f'Failed to delete tool {tools[0]} from database', WARNING)
-        else:
-           pass
             
     def update_tool_info(self, tool):
         data = self.tool_db.get_tool_data(tool)
@@ -1781,10 +1776,6 @@ class HandlerClass:
         self.w.lineEdit_max_depth.setText(text)
         self.pgm_start_time = rtime
         self.w.lineEdit_acc_time.setText(f'{rtime:.1f}')
-
-    def get_checked_tools(self):
-        checked = self.w.tooloffsetview.get_checked_list()
-        return checked
 
     def get_next_available(self):
         array = TOOL.GET_TOOL_ARRAY()
